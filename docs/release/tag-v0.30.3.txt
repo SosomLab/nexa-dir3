@@ -1,0 +1,22 @@
+Nexa Dir 0.30.3 — safer copies after a forced quit, calculated columns, smarter folder sizes, and window capture on macOS
+
+Fixes since 0.30.2:
+- Security: the terminal's "Go to folder" ran $(...) and backtick text in a folder name as a shell command. Folder names are now passed literally (GAP-056).
+- macOS: with window transparency on (5 % by default), screenshot tools could not pick the Nexa Dir window in window mode and captured the whole screen instead. Transparency is now applied inside the window, so capture tools see a normal window.
+- Copy/move: a forced quit or crash in the middle of a transfer could leave a cut-off file under its final name. New files are now written under a temporary name and renamed when complete; leftovers from a dead transfer are cleaned up on the next run (T-208). On Windows the final rename is retried briefly when antivirus or backup software still holds the file.
+- Copy/move: one broken symbolic link inside a folder made the whole folder copy fail. The link is now recreated as is (GAP-051). Very long file names no longer fail.
+- Delete: deleting a whole selection could leave items that were deletable. Failed batches are now retried item by item (GAP-053).
+- Zip: symbolic links were silently left out of archives. Skipped links are now listed in the report and the result message (GAP-055).
+- Preview: UTF-16 text files with a byte order mark were shown as binary; read errors now say why.
+- Folder sizes: the size column no longer flickers to blank when a folder changes (GAP-054), and a manual "Calculate folder size" measures again after an automatic measurement stopped at its limit.
+- Status bar: the "done" message of archive, extract, bulk rename, compare/sync and undo was overwritten right away by the item count.
+- nexa-copy: -q with --include reported "matched no files" although files were copied (GAP-052).
+- Settings: options that only exist on one operating system are no longer listed on the others.
+
+New:
+- Calculated columns: add your own column to a tab with a small expression (a Python-like subset, including re.search/sub/findall), sort by it, and keep it with the session. A definition window shows a live preview for the selected row.
+- Sorting by size uses calculated folder sizes; folders not measured yet stay on top.
+- Folder sizes: visible rows are measured first, results are kept for a while (dock.folder_size_ttl_s, 30 minutes) and re-measured when the folder changes. New limits: dock.folder_size_max_items and dock.folder_size_network (skip automatic measuring on network locations).
+- Find duplicates: the base folder is shown in the window title.
+
+Packages: Windows MSI + portable zip, macOS Universal pkg/dmg, Linux deb/rpm (also via winget, Chocolatey, Homebrew tap and pkg.sosomlab.com). Channels whose previous submission is still under review are skipped automatically and submitted later.

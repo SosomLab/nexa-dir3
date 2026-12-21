@@ -64,6 +64,15 @@ command -v update-desktop-database >/dev/null 2>&1 && update-desktop-database -q
 %doc %{_docdir}/nexa-dir/copyright
 
 %changelog
+* Tue Dec 22 2026 Sangyong Bae <kiros33@gmail.com> - 0.30.3-1
+- Security: the terminal's "Go to folder" no longer runs $(...) or backticks found in a folder name.
+- Copy/move: new files are written under a temporary name and renamed when complete, so a forced
+  quit leaves no cut-off file; broken symbolic links inside a folder are recreated; long names work.
+- Delete, zip (symbolic links), preview (UTF-16) and folder size fixes.
+- New: calculated columns per tab, sorting by calculated folder size, folder size cache lifetime
+  and limits (dock.folder_size_ttl_s, dock.folder_size_max_items, dock.folder_size_network).
+- macOS: window transparency no longer hides the window from screenshot tools.
+
 * Fri Nov 06 2026 Sangyong Bae <kiros33@gmail.com> - 0.30.2-1
 - macOS: copies and moves onto a full volume (or another write error) now fail with the error
   instead of retrying forever.
