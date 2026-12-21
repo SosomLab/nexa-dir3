@@ -104,20 +104,55 @@ pub(crate) fn ns_view_ptr(w: &Window) -> Option<*mut std::ffi::c_void> {
     }
 }
 
-/// macOS 창 알파(T-102 창 투명도 · `platform::apply_window_opacity`가 부른다) — NSWindow를 못 얻으면 `false`.
+/// macOS 창 투명도(T-102 · `platform::apply_window_opacity`가 부른다) — NSWindow를 못 얻으면 `false`.
+///
+/// ★ 창 알파(`NSWindow alphaValue`)가 아니라 **창 틀 뷰(NSThemeFrame)의 알파**로 건다(사용자 12-22 · nexa-sql 6148b0ae 12-19 그대로 ·
+/// 선례 = nexa-clip `nclip-plat/src/opacity.rs` 12-12): 창 알파가 1 미만이면 창 서버의 `kCGWindowAlpha`가 1 미만으로 보고돼 캡처 도구
+/// (Shottr 등)의 창 모드가 이 창을 후보에서 뺀다(투명도 5 % = 전체 화면처럼 찍힘 · 0 % = 정상). 틀 뷰 알파는 창 안 합성이라 창 서버가
+/// 보는 알파는 1.0 그대로 · 창은 비불투명 + 투명 배경으로 바꿔 뒤가 비치게 한다(불투명이면 원복).
 #[cfg(target_os = "macos")]
 pub(crate) fn set_alpha(w: &Window, alpha: f64) -> bool {
+    use objc2::runtime::{AnyObject, Bool};
+    use objc2::{class, msg_send};
     let Some(nsw) = ns_window(w) else {
         return false;
     };
     // 자체 시험(`NDIR_NO_ACTIVATE` · T-137): 모든 창이 이 길로 지나므로 여기서 투명하게 — 맥은 Xvfb 같은 가상 화면이 없어 창이 화면에 보인다.
-    let alpha = if std::env::var_os("NDIR_NO_ACTIVATE").is_some() {
-        0.0
-    } else {
-        alpha
-    };
-    // SAFETY: 살아 있는 winit 창의 NSWindow · 메인 스레드 · 0.0~1.0.
-    unsafe { nsw.setAlphaValue(alpha) };
+    //   시험은 창을 통째로 숨기는 것이 목적이라 종전대로 창 알파 0을 쓴다(캡처 도구 인식과 무관).
+    if std::env::var_os("NDIR_NO_ACTIVATE").is_some() {
+        // SAFETY: 살아 있는 winit 창의 NSWindow · 메인 스레드 · 0.0.
+        unsafe { nsw.setAlphaValue(0.0) };
+        return true;
+    }
+    let alpha = alpha.clamp(0.0, 1.0);
+    let opaque = alpha >= 1.0;
+    // SAFETY: 메인 스레드(winit 사건 루프) · winit이 준 살아 있는 NSWindow · `contentView`/`superview`는 객체 또는 nil ·
+    //   `setAlphaValue:`는 CGFloat(f64) · `setOpaque:`는 BOOL · `setBackgroundColor:`는 NSColor(자동 해제 객체).
+    unsafe {
+        let win: *const objc2_app_kit::NSWindow = &*nsw;
+        let win = win.cast_mut().cast::<AnyObject>();
+        let content: *mut AnyObject = msg_send![win, contentView];
+        let frame: *mut AnyObject = if content.is_null() {
+            core::ptr::null_mut()
+        } else {
+            msg_send![content, superview]
+        };
+        if frame.is_null() {
+            // 틀 뷰를 못 찾으면 종전 방식(창 알파)으로라도 건다 — 투명도 자체는 유지.
+            nsw.setAlphaValue(alpha);
+        } else {
+            nsw.setAlphaValue(1.0); // 종전 방식의 잔여 값 제거
+            let color: *mut AnyObject = if opaque {
+                msg_send![class!(NSColor), windowBackgroundColor]
+            } else {
+                msg_send![class!(NSColor), clearColor]
+            };
+            let _: () = msg_send![win, setOpaque: Bool::new(opaque)];
+            let _: () = msg_send![win, setBackgroundColor: color];
+            let _: () = msg_send![frame, setAlphaValue: alpha];
+            let _: () = msg_send![win, invalidateShadow];
+        }
+    }
     true
 }
 

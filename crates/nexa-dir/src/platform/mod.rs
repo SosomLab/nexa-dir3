@@ -2687,7 +2687,7 @@ pub(crate) fn opacity_pct() -> u8 {
 }
 
 /// 창에 기억된 투명도를 적용한다(창 전체 OS 합성) — Windows = 레이어드 창 알파(`WS_EX_LAYERED` + `SetLayeredWindowAttributes`) ·
-/// macOS = `NSWindow alphaValue` · X11(XWayland 포함) = `_NET_WM_WINDOW_OPACITY`(합성 WM이 반영) · Wayland 네이티브 =
+/// macOS = 창 틀 뷰 알파(창 알파는 1.0 유지 = 캡처 도구가 창으로 인식 · 12-22) · X11(XWayland 포함) = `_NET_WM_WINDOW_OPACITY`(합성 WM이 반영) · Wayland 네이티브 =
 /// `Err(Unsupported)`(호출부는 조용히 넘긴다 — 앱은 기본 X11 창).
 pub(crate) fn apply_window_opacity(w: &winit::window::Window) -> Result<(), PlatformError> {
     apply_window_opacity_pct(w, i64::from(opacity_pct()))
