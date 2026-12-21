@@ -4,6 +4,7 @@
 
 ## 2026-12-22
 
+- **발행 뒤 최신화**: CI 78e18d6 3-OS ✓(macOS 포함 · 러너 취소 해소) · winget #513430 MERGED · choco 0.30.3 Approved · 브랜치 main뿐 · 미발행분 0 · 남음 = 🖐 실기(Windows T-208 · macOS Shottr) → [12-22 §3](journal/2026-12-22.md)
 - **★ v0.30.3 공개**(1aba38c · gate full ★ 874/0 · release run 50854793283 · winget PR #513430 제출 · choco push · linux-repo ✓ · Windows 실기 없이 발행 = 사용자 지시) + **macOS 투명도 = 창 틀 뷰 알파**(1b5c4f9 · nexa-sql 6148b0ae 이식 · kCGWindowAlpha 0.949 → 1.0 · 캡처 도구 창 모드 인식) → [12-22 §1~§2](journal/2026-12-22.md)
 
 ## 2026-11-15
